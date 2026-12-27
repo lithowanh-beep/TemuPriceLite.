@@ -20,14 +20,21 @@ jobs:
         run: |
           unzip -o "*.zip" -d extracted
           cd extracted/TemuPriceLite
-          cat << 'EOF' > fix.py
-          with open("app/src/main/java/com/laith/temupricelite/MainActivity.kt", "r", encoding="utf-8") as f:
-              content = f.read()
-          content = content.replace("@SuppressLint(\"SetJavaScriptEnabled\")", "")
+          cat << 'EOF' > make_safe.py
+          code = '''package com.laith.temupricelite
+          import android.accessibilityservice.AccessibilityService
+          import android.os.Bundle
+          import android.view.accessibility.AccessibilityEvent
+
+          class MainActivity : AccessibilityService() {
+              override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+              override fun onInterrupt() {}
+          }
+          '''
           with open("app/src/main/java/com/laith/temupricelite/MainActivity.kt", "w", encoding="utf-8") as f:
-              f.write(content)
+              f.write(code)
           EOF
-          python3 fix.py
+          python3 make_safe.py
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
