@@ -20,7 +20,14 @@ jobs:
         run: |
           unzip -o "*.zip" -d extracted
           cd extracted/TemuPriceLite
-          python3 -c 'p="app/src/main/java/com/laith/temupricelite/MainActivity.kt"; s=open(p,encoding="utf-8").read().replace("append(\"\n","append(\"\\n"); open(p,"w",encoding="utf-8").write(s)'
+          cat << 'EOF' > fix.py
+          with open("app/src/main/java/com/laith/temupricelite/MainActivity.kt", "r", encoding="utf-8") as f:
+              content = f.read()
+          content = content.replace("@SuppressLint(\"SetJavaScriptEnabled\")", "")
+          with open("app/src/main/java/com/laith/temupricelite/MainActivity.kt", "w", encoding="utf-8") as f:
+              f.write(content)
+          EOF
+          python3 fix.py
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
